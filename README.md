@@ -10,26 +10,24 @@
 
 Java library for exclusive resource acquisition with owner-controlled release, automatic expiry, and OpenTelemetry metrics. It uses JDK 25, RxJava 3 and JUnit 6.
 
+<!-- ci-status:start -->
 ## CI Status
 
-| Check | What it verifies |
-| --- | --- |
-| CI | Library and demo HTTP tests, library JaCoCo coverage gate, runnable distribution |
-| Demo E2E | Chromium against the deployable Docker image: competing users, release and expiry |
-| SonarCloud | Separate Actions analysis, JaCoCo import, and enforced Sonar way quality gate |
-| Cloud E2E | The same browser scenarios against a deployed service; requires its URL |
+| Build | Line Coverage | Branch Coverage | Instruction Coverage | Workflow Run |
+| --- | ---: | ---: | ---: | --- |
+| ✅ Passing | 100.00% | 100.00% | 100.00% | [#111](https://github.com/vtsyryuk/ResourceAcquisitionService/actions/runs/46659946219) |
 
-The library coverage gate remains 100% for instructions, branches, lines, methods and classes. The demo is a separate Gradle source set with HTTP integration and browser E2E tests; it is not included in the published library or its library coverage measurement. Workflow badges link to current runs rather than a fixed historical percentage.
+Last updated from `master` at 2026-12-01 13:47 UTC for commit `f401604`.
+<!-- ci-status:end -->
 
 ## Project Links
 
-- [SonarCloud project](https://sonarcloud.io/project/overview?id=vtsyryuk_ResourceAcquisitionService)
-- [CI and coverage artifacts](https://github.com/vtsyryuk/ResourceAcquisitionService/actions/workflows/ci.yml)
-- [Local browser E2E](https://github.com/vtsyryuk/ResourceAcquisitionService/actions/workflows/demo-e2e.yml)
-- [Cloud E2E](https://github.com/vtsyryuk/ResourceAcquisitionService/actions/workflows/cloud-e2e.yml)
-- [Render Blueprint](render.yaml) and [Dockerfile](Dockerfile)
-
-**Cloud setup required:** no hosted demo URL is configured yet. The runnable demo, deployment files, and cloud browser tests are included. Deploy the Blueprint and set `CLOUD_BASE_URL` before claiming a verified cloud run.
+- [Live demo](https://resourceacquisitionservice.onrender.com)
+- [Render Blueprint](render.yaml)
+- [Cloud E2E workflow and runs](https://github.com/vtsyryuk/ResourceAcquisitionService/actions/workflows/cloud-e2e.yml)
+- [Verified cloud run](https://github.com/vtsyryuk/ResourceAcquisitionService/actions/runs/46696364750)
+- [SonarCloud summary](https://sonarcloud.io/project/overview?id=vtsyryuk_ResourceAcquisitionService)
+- [Container browser E2E](https://github.com/vtsyryuk/ResourceAcquisitionService/actions/workflows/demo-e2e.yml)
 
 ## Requirements
 
@@ -48,6 +46,8 @@ Dependency versions live in [gradle/libs.versions.toml](gradle/libs.versions.tom
 The library JAR is `build/libs/rasjava-3.0.0.jar`. The demo JAR and launcher are included only in the runnable distribution at `build/install/ResourceAcquisitionService/`.
 
 ## Test and Coverage
+
+JaCoCo measures the library and enforces 100% coverage. The separate demo source set is exercised by HTTP and browser tests.
 
 ```bash
 ./gradlew test jacocoTestReport
@@ -104,14 +104,9 @@ curl -X POST 'http://localhost:8080/api/command?action=unlock&user=alice&key=fee
 
 `PORT` defaults to `8080`; `DEMO_TTL_MILLIS` defaults to `10000`. The cloud tests expect the default ten-second expiry. Resource labels use up to 64 lowercase letters, digits, slashes, underscores and dashes, starting with a letter. Use a unique label when sharing a hosted demo.
 
-### Cloud Deployment — User Setup Needed
+### Cloud Deployment
 
-1. Create a Render Blueprint from this repository using [render.yaml](render.yaml).
-2. Keep `/health` as the health check, and keep `DEMO_TTL_MILLIS=10000` for the supplied expiry test.
-3. Copy the actual service HTTPS URL into the GitHub repository variable `CLOUD_BASE_URL`.
-4. Run **Cloud E2E**, or supply the URL through its `base_url` input.
-
-No Render credentials or service creation are performed by this repository. The Blueprint selects a free demo service; cloud capacity and persistence are managed by the hosting account. This demonstration does not provide production authentication, persistence or distributed coordination.
+The demo is hosted on Render and the scheduled Cloud E2E workflow uses the configured `CLOUD_BASE_URL`. To test another deployment, use the [Render Blueprint](render.yaml), retain the default 10-second lease and supply its URL through the workflow’s `base_url` input.
 
 ### Browser E2E
 

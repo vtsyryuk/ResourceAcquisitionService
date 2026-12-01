@@ -15,9 +15,9 @@ Java library for exclusive resource acquisition with owner-controlled release, a
 
 | Build | Line Coverage | Branch Coverage | Instruction Coverage | Workflow Run |
 | --- | ---: | ---: | ---: | --- |
-| ✅ Passing | 100.00% | 100.00% | 100.00% | [#111](https://github.com/vtsyryuk/ResourceAcquisitionService/actions/runs/46659946219) |
+| ✅ Passing | 100.00% | 100.00% | 100.00% | [#113](https://github.com/vtsyryuk/ResourceAcquisitionService/actions/runs/46698705660) |
 
-Last updated from `master` at 2026-12-01 13:47 UTC for commit `f401604`.
+Last updated from `master` at 2026-12-01 17:04 UTC for commit `e67db6e`.
 <!-- ci-status:end -->
 
 ## Project Links

@@ -144,3 +144,29 @@ GitHub Packages publishing runs when a release is created or through manual **Pu
 ```
 
 Provide GitHub Packages credentials through Gradle `gpr.user`/`gpr.key` properties or `GITHUB_ACTOR`/`GITHUB_TOKEN`. The published library, sources and Javadoc stay separate from the runnable demo.
+
+## Versioned packages and deployment archives
+
+Current release: **3.0.0** (tag `v3.0.0`). Java 25 is required.
+
+Maven coordinates: `vt.ras:rasjava:3.0.0`. The Maven-compatible repository is `https://maven.pkg.github.com/vtsyryuk/ResourceAcquisitionService`.
+
+```groovy
+repositories {
+    mavenCentral()
+    maven {
+        url = uri('https://maven.pkg.github.com/vtsyryuk/ResourceAcquisitionService')
+        credentials {
+            username = System.getenv('GITHUB_ACTOR')
+            password = System.getenv('GITHUB_TOKEN')
+        }
+    }
+}
+dependencies { implementation 'vt.ras:rasjava:3.0.0' }
+```
+
+GitHub Packages requires authentication for downloads, including public Maven packages. For local consumers use a classic token with `read:packages`; for another repository's Actions workflow, grant that repository package access and use its `GITHUB_TOKEN`. Keep credentials in environment variables or secrets. This is a Maven-compatible GitHub registry, not Maven Central.
+
+[Download release artifacts](https://github.com/vtsyryuk/ResourceAcquisitionService/releases/tag/v3.0.0) for direct deployment or offline testing: library/demo JARs, sources, Javadoc, POM/module metadata, application ZIP/TAR archives with dependencies and launch scripts, and `SHA256SUMS`. Extract the application archive and run its `bin/` launcher; set `PORT` to choose the demo's HTTP port. Verify downloads with `sha256sum -c SHA256SUMS`.
+
+The Publish workflow validates every PR, starts the packaged demo and checks `/health`. Publishing a `v<VERSION>` GitHub release publishes the Maven package, resolves it from a fresh Gradle consumer, and attaches verified release files. Manual runs only validate unless `publish` is enabled; publishing requires an existing tag/release at exactly the verified commit. Update `VERSION` before the next release. Existing versions and release assets are never overwritten.

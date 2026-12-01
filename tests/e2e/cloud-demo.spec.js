@@ -13,9 +13,11 @@ test("two users compete for a resource and the owner releases it", async ({ page
   await expect(page.locator("#status")).toHaveText("LockFailed");
   await page.getByRole("button", { name: "Release lock", exact: true }).click();
   await expect(page.locator("#status")).toHaveText("UnlockFailed");
+  await expect(page.locator("#lock-state")).toContainText("Locked by alice.");
   await page.locator("#user").selectOption("alice");
   await page.getByRole("button", { name: "Release lock", exact: true }).click();
   await expect(page.locator("#status")).toHaveText("UnlockSucceeded");
+  await expect(page.locator("#lock-state")).toHaveText("Unlocked. This resource has no owner.");
   await page.locator("#user").selectOption("bob");
   await page.getByRole("button", { name: "Acquire lock", exact: true }).click();
   await expect(page.locator("#status")).toHaveText("LockSucceeded");

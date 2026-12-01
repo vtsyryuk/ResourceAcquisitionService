@@ -55,8 +55,12 @@ class ResourceAcquisitionDemoTest {
     void enforcesOwnershipAndAllowsReleaseAndReacquisition() throws Exception {
         assertTrue(command("lock", "alice").contains("\"result\":\"LockSucceeded\""));
         assertTrue(command("lock", "bob").contains("\"result\":\"LockFailed\""));
-        assertTrue(command("unlock", "bob").contains("\"result\":\"UnlockFailed\""));
-        assertTrue(command("unlock", "alice").contains("\"result\":\"UnlockSucceeded\""));
+        assertEquals("""
+                {"result":"UnlockFailed","owner":"alice","key":"demo/test","state":"Locked"}
+                """.strip(), command("unlock", "bob"));
+        assertEquals("""
+                {"result":"UnlockSucceeded","owner":null,"key":"demo/test","state":"Unlocked"}
+                """.strip(), command("unlock", "alice"));
         assertTrue(command("lock", "bob").contains("\"result\":\"LockSucceeded\""));
     }
 
@@ -66,6 +70,9 @@ class ResourceAcquisitionDemoTest {
         scheduler.advanceTimeBy(4_999, TimeUnit.MILLISECONDS);
         assertTrue(command("lock", "bob").contains("LockFailed"));
         scheduler.advanceTimeBy(1, TimeUnit.MILLISECONDS);
+        assertEquals("""
+                {"result":"UnlockFailed","owner":null,"key":"demo/test","state":"Unlocked"}
+                """.strip(), command("unlock", "bob"));
         assertTrue(command("lock", "bob").contains("LockSucceeded"));
 
         // The new owner receives a full lease measured from reacquisition.

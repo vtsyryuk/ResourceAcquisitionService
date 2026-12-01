@@ -5,6 +5,7 @@ import com.sun.net.httpserver.HttpServer;
 import io.reactivex.rxjava3.core.Scheduler;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import ras.ResourceAcquisitionCommand;
+import ras.ResourceAcquisitionState;
 import ras.SimpleResourceAcquisitionService;
 import ras.TimeSpan;
 
@@ -89,10 +90,14 @@ public final class ResourceAcquisitionDemo implements AutoCloseable {
                 default -> throw new IllegalArgumentException("Use action=lock or action=unlock");
             };
             var result = service.commit(action, user, key);
+            var resource = result.getResource();
+            String owner = resource.getState() == ResourceAcquisitionState.LOCKED
+                    ? "\"" + resource.getUserName() + "\""
+                    : "null";
             // All interpolated strings come from enums or the bounded allowlists above.
-            String body = "{\"result\":\"%s\",\"owner\":\"%s\",\"key\":\"%s\",\"state\":\"%s\"}"
-                    .formatted(result.getCommitResult().getValue(), result.getResource().getUserName(),
-                            key, result.getResource().getState().getValue());
+            String body = "{\"result\":\"%s\",\"owner\":%s,\"key\":\"%s\",\"state\":\"%s\"}"
+                    .formatted(result.getCommitResult().getValue(), owner,
+                            key, resource.getState().getValue());
             send(exchange, 200, "application/json", body);
         } catch (IllegalArgumentException invalid) {
             send(exchange, 400, "text/plain", invalid.getMessage());
